@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Study Planner" />
+  <meta name="theme-color" content="#FAF9F6" />
+  <link rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;Study %26 Review Planner&quot;,&quot;short_name&quot;:&quot;StudyPlan&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%23FAF9F6&quot;,&quot;theme_color&quot;:&quot;%234A443C&quot;}" />
+  <title>Study &amp; Review Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      background-color: #FAF9F6;
+      color: #3D3A35;
+    }
+    /* Pastel Themes */
+    body[data-theme="peach"] { background-color: #FDF6F3; }
+    body[data-theme="sage"] { background-color: #F4F8F4; }
+    body[data-theme="sky"] { background-color: #F3F7FA; }
+    .cal-day-active {
+      border-color: #4A443C !important;
+      background-color: #F4F1EC !important;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF9F6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D8D3CA;
+      border-radius: 999px;
+    }
+    /* Dark Mode (Warm Night Theme) */
+    body.dark {
+      background-color: #1F1D1A;
+      color: #EDE8E0;
+    }
+    body.dark .bg-white {
+      background-color: #2A2723 !important;
+    }
+    body.dark .bg-\[\#FAF9F6\],
+    body.dark .bg-\[\#FCFBF9\] {
+      background-color: #23201C !important;
+    }
+    body.dark .bg-\[\#F4F1EC\] {
+      background-color: #35312B !important;
+    }
+    body.dark .border-\[\#E6E2DA\],
+    body.dark .border-\[\#EFECE6\],
+    body.dark .border-\[\#F4F1EC\] {
+      border-color: #3D3831 !important;
+    }
+    body.dark .text-\[\#3D3A35\],
+    body.dark .text-\[\#4A443C\] {
+      color: #F2EDE4 !important;
+    }
+    body.dark .text-\[\#5C554C\],
+    body.dark .text-\[\#6E675E\] {
+      color: #C7BEB0 !important;
+    }
+    body.dark .text-\[\#8C857B\] {
+      color: #9E9588 !important;
+    }
+    body.dark input,
+    body.dark select {
+      background-color: #23201C !important;
+      color: #F2EDE4 !important;
+      border-color: #3D3831 !important;
+    }
+    /* Print Friendly Mode */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+      .shadow-sm, .shadow-xl { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-5 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-4">
+
+    <!-- Header -->
+    <header class="bg-white border border-[#E6E2DA] rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#3D3A35]">Study &amp; Review Planner</h1>
+          <span id="saveBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4F1EC] text-[11px] font-medium text-[#6E675E]">
+            <span id="saveDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="saveText">พร้อมใช้งาน</span>
+          </span>
+        </div>
+        <p class="text-xs sm:text-sm text-[#8C857B] mt-1">
+          สูตรทบทวน: <span id="intervalLabel">เรียนวันแรก (D0) → +1 วัน → +3 วัน → +7 วัน → +14 วัน</span>
+        </p>
+        <!-- Exam Countdown Badge -->
+        <div class="mt-2 inline-flex flex-wrap items-center gap-2">
+          <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#EFE3B8]/60 hover:bg-[#EFE3B8] text-[11px] font-semibold text-[#5C554C] transition-colors cursor-pointer">
+            <span>⏳</span>
+            <span id="examCountdownText">ตั้งค่าวันสอบ</span>
+          </button>
+          <button onclick="openFlashcardModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#C9BED6]/60 hover:bg-[#C9BED6] text-[11px] font-semibold text-[#3A3631] transition-colors cursor-pointer">
+            <span>🃏</span>
+            <span>สุ่มทวนจุดพลาด</span>
+          </button>
+          <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-[11px] font-medium text-[#6E675E] transition-colors cursor-pointer">
+            <span>⚙️</span>
+            <span>ตั้งค่ารอบทวน</span>
+          </button>
+          <button onclick="openSubjectsModal()" class="no-print inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-[11px] font-medium text-[#6E675E] transition-colors cursor-pointer">
+            <span>🎨</span>
+            <span>จัดการวิชา</span>
+          </button>
+          <button onclick="openPomodoroModal()" class="no-print inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#B8D0C1]/60 hover:bg-[#B8D0C1] text-[11px] font-semibold text-[#3A3631] transition-colors cursor-pointer">
+            <span>⏱️</span>
+            <span id="pomoHeaderLabel">Pomodoro</span>
+          </button>
+          <select id="themeSelect" onchange="changeTheme(this.value)" class="no-print px-2.5 py-1 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-[11px] font-medium text-[#6E675E] cursor-pointer" title="เปลี่ยนธีมสีพาสเทล">
+            <option value="cream">🎨 ครีมมูจิ</option>
+            <option value="peach">🌸 ชมพูพีช</option>
+            <option value="sage">🌿 เขียวเสจ</option>
+            <option value="sky">☁️ ฟ้าหม่น</option>
+          </select>
+          <button onclick="toggleDarkMode()" id="darkModeBtn" class="no-print inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-[11px] font-medium text-[#6E675E] transition-colors cursor-pointer" title="สลับโหมดถนอมสายตา">
+            <span>🌙</span>
+            <span>Dark</span>
+          </button>
+          <button onclick="window.print()" class="no-print inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-[11px] font-medium text-[#6E675E] transition-colors cursor-pointer" title="ปริ้นท์หรือบันทึกเป็น PDF">
+            <span>🖨️</span>
+            <span>PDF</span>
+          </button>
+          <span class="no-print inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-[#F4F1EC]/70 text-[10px] text-[#8C857B]">
+            คีย์ลัด: <kbd class="font-semibold">/</kbd> ค้นหา · <kbd class="font-semibold">N</kbd> เพิ่ม
+          </span>
+        </div>
+      </div>
+
+      <!-- Right controls: Account + View Toggle + Backup -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- View Toggle -->
+        <div class="inline-flex bg-[#F4F1EC] p-1 rounded-xl border border-[#E6E2DA]">
+          <button id="btnTable" onclick="switchView('table')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-[#3D3A35] shadow-sm cursor-pointer">
+            ตารางติดตาม
+          </button>
+          <button id="btnCal" onclick="switchView('calendar')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-[#8C857B] hover:text-[#3D3A35] cursor-pointer">
+            ปฏิทินรายเดือน
+          </button>
+        </div>
+
+        <!-- Export / Import -->
+        <button onclick="loadDemoData()" title="ใส่ข้อมูลตัวอย่างสำหรับทดลองเล่น" class="px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#EFE3B8]/60 hover:bg-[#EFE3B8] text-xs font-semibold text-[#5C554C] transition-colors cursor-pointer">
+          🎲 โหลดข้อมูลทดลอง
+        </button>
+        <button onclick="clearDemoData()" title="ล้างข้อมูลทดลองทั้งหมดเพื่อเริ่มจดของจริง" class="px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FBEAEA]/70 hover:bg-[#FBEAEA] text-xs font-semibold text-[#A94442] transition-colors cursor-pointer">
+          🧹 ล้างข้อมูลทดลอง
+        </button>
+        <button onclick="exportCSV()" title="ดาวน์โหลดตารางเป็นไฟล์ CSV (เปิดใน Excel ได้)" class="px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-xs font-medium text-[#5C554C] transition-colors cursor-pointer">
+          CSV
+        </button>
+        <button onclick="exportData()" title="สำรองข้อมูลเป็นไฟล์ JSON" class="px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-xs font-medium text-[#5C554C] transition-colors cursor-pointer">
+          สำรองไฟล์
+        </button>
+        <label title="นำเข้าข้อมูลจากไฟล์ JSON" class="px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-xs font-medium text-[#5C554C] transition-colors cursor-pointer">
+          นำเข้า
+          <input type="file" accept="application/json" class="hidden" onchange="importData(event)" />
+        </label>
+
+        <!-- Account Button -->
+        <button id="authBtn" onclick="openAuthModal()" class="px-3 py-2 rounded-xl bg-[#4A443C] hover:bg-[#3A352E] text-white text-xs font-semibold transition-colors cursor-pointer">
+          เข้าสู่ระบบ
+        </button>
+      </div>
+    </header>
+
+    <!-- Progress & Today's Queue -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Progress Card -->
+      <div class="lg:col-span-4 bg-white border border-[#E6E2DA] rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-[#3D3A35]">ความคืบหน้าทั้งหมด</h2>
+          <span id="progressPercent" class="text-sm font-bold text-[#4A443C]">0%</span>
+        </div>
+        <div class="w-full h-3 bg-[#F4F1EC] rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-[#B8D0C1] rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-[#8C857B]">
+          <span>ทั้งหมด <strong id="statTopics" class="text-[#3D3A35]">0</strong> บท</span>
+          <span>ทวนแล้ว <strong id="statDone" class="text-[#3D3A35]">0</strong> / <span id="statTotal">0</span> รอบ</span>
+        </div>
+        <div class="pt-2 border-t border-[#F4F1EC] flex items-center justify-between text-xs">
+          <span class="inline-flex items-center gap-1 font-semibold text-[#5C554C]">🔥 Streak: <strong id="streakCount" class="text-[#3D3A35]">0</strong> วัน</span>
+          <button onclick="toggleStatsPanel()" class="no-print text-[11px] font-semibold text-[#6C8CA3] hover:underline cursor-pointer">ดูสถิติวิชา &amp; คิว 7 วัน</button>
+        </div>
+      </div>
+
+      <!-- Today's Queue Card -->
+      <div class="lg:col-span-8 bg-white border border-[#E6E2DA] rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#EBC7C5]"></span>
+            <h2 class="text-sm font-bold text-[#3D3A35]">คิวทวนวันนี้ / ค้างทวน</h2>
+          </div>
+          <span id="queueCount" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#F4F1EC] text-[#5C554C]">0 รายการ</span>
+        </div>
+        <div id="todayQueue" class="flex flex-wrap gap-2 max-h-28 overflow-y-auto pr-1">
+          <p class="text-xs text-[#8C857B]">ยังไม่มีรายการที่ครบกำหนดทวนวันนี้ 🎉</p>
+        </div>
+        <!-- Daily Mini Goal -->
+        <div class="mt-3 pt-2.5 border-t border-[#F4F1EC] flex items-center gap-2">
+          <input type="checkbox" id="dailyGoalDone" onchange="saveDailyGoal()" class="rounded cursor-pointer" />
+          <input type="text" id="dailyGoalText" onchange="saveDailyGoal()" placeholder="🎯 เป้าหมายวันนี้ เช่น เก็บคณิต 2 เรื่อง + ทวนชีวะ 1 บท" class="flex-1 bg-transparent text-xs text-[#5C554C] focus:outline-none placeholder:text-[#B2A99D]" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Subject Stats & 7-Day Weekly Load Panel -->
+    <section id="statsPanel" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-white border border-[#E6E2DA] rounded-2xl p-4 shadow-sm space-y-2.5">
+        <h3 class="text-sm font-bold text-[#3D3A35]">📊 ความคืบหน้าแยกตามวิชา</h3>
+        <div id="subjectStatsBars" class="space-y-2 text-xs"></div>
+      </div>
+      <div class="bg-white border border-[#E6E2DA] rounded-2xl p-4 shadow-sm space-y-2.5">
+        <h3 class="text-sm font-bold text-[#3D3A35]">📅 คิวทวน 7 วันข้างหน้า (Weekly Load)</h3>
+        <div id="weeklyLoadBars" class="grid grid-cols-7 gap-1.5 items-end h-28 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- Add New Topic Bar -->
+    <section class="no-print bg-white border border-[#E6E2DA] rounded-2xl p-4 shadow-sm">
+      <form id="addForm" onsubmit="addRow(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-medium text-[#8C857B] mb-1">วันที่เรียน</label>
+          <input type="date" id="studyDate" class="w-full px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-sm focus:outline-none focus:ring-2 focus:ring-[#B5C7D3]" required />
+        </div>
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-medium text-[#8C857B] mb-1">วิชา</label>
+          <select id="subject" class="w-full px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-sm focus:outline-none focus:ring-2 focus:ring-[#B5C7D3]">
+            <option value="math">คณิตศาสตร์</option>
+            <option value="phys">ฟิสิกส์</option>
+            <option value="chem">เคมี</option>
+            <option value="bio">ชีววิทยา</option>
+            <option value="eng">อังกฤษ / TPAT1</option>
+          </select>
+        </div>
+        <div class="lg:col-span-3">
+          <label class="block text-[11px] font-medium text-[#8C857B] mb-1">บทเรียน / เรื่องย่อย</label>
+          <input type="text" id="topic" placeholder="เช่น ลอการิทึม (สมการ)" class="w-full px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-sm focus:outline-none focus:ring-2 focus:ring-[#B5C7D3]" required />
+        </div>
+        <div class="lg:col-span-3">
+          <label class="block text-[11px] font-medium text-[#8C857B] mb-1">โน้ตจุดพลาด / หมายเหตุ</label>
+          <input type="text" id="note" placeholder="เช่น ลืมเช็กเงื่อนไขหลัง log" class="w-full px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-sm focus:outline-none focus:ring-2 focus:ring-[#B5C7D3]" />
+        </div>
+        <div class="lg:col-span-2">
+          <button type="submit" class="w-full px-4 py-2 rounded-xl bg-[#4A443C] hover:bg-[#3A352E] text-white text-sm font-semibold transition-colors cursor-pointer">
+            + เพิ่มรายการ
+          </button>
+        </div>
+        <!-- Extra fields: Confidence Stars + Tags + Pin -->
+        <div class="sm:col-span-2 lg:col-span-12 flex flex-wrap items-center gap-3 pt-1">
+          <div class="inline-flex items-center gap-1.5 text-xs text-[#6E675E]">
+            <span>ความเข้าใจ:</span>
+            <select id="addConfidence" class="px-2 py-1 rounded-lg border border-[#E6E2DA] bg-[#FCFBF9] text-xs">
+              <option value="1">⭐ (ยังงง)</option>
+              <option value="2" selected>⭐⭐ (พอได้)</option>
+              <option value="3">⭐⭐⭐ (แม่น)</option>
+            </select>
+          </div>
+          <input type="text" id="addTags" placeholder="แท็ก เช่น #สูตร #โจทย์หลอก" class="px-2.5 py-1 rounded-lg border border-[#E6E2DA] bg-[#FCFBF9] text-xs w-48" />
+          <label class="inline-flex items-center gap-1.5 text-xs text-[#6E675E] cursor-pointer">
+            <input type="checkbox" id="addPinned" class="rounded" />
+            <span>📌 ปักหมุดสำคัญ</span>
+          </label>
+        </div>
+        <!-- Media Attachments (Photo + Camera + Paste + Voice Note) -->
+        <div class="sm:col-span-2 lg:col-span-12 flex flex-wrap items-center gap-2 pt-2 border-t border-[#F4F1EC]">
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-xs font-medium text-[#5C554C] cursor-pointer transition-colors">
+            <span>📷</span>
+            <span>แนบรูปจุดพลาด (หลายรูปได้)</span>
+            <input type="file" id="addImageInput" accept="image/*" multiple class="hidden" onchange="handleImageSelect(event, 'add')" />
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-xs font-medium text-[#5C554C] cursor-pointer transition-colors">
+            <span>📸</span>
+            <span>ถ่ายรูป</span>
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelect(event, 'add')" />
+          </label>
+          <button type="button" onclick="pasteImageFromClipboard('add')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-xs font-medium text-[#5C554C] cursor-pointer transition-colors">
+            <span>📋</span>
+            <span>วางรูป</span>
+          </button>
+          <button type="button" id="addRecordBtn" onclick="toggleRecording('add')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-xs font-medium text-[#5C554C] cursor-pointer transition-colors">
+            <span id="addRecordIcon">🎙️</span>
+            <span id="addRecordText">อัดเสียงโน้ต</span>
+          </button>
+          <div id="addMediaPreview" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Filter & Search Bar -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div id="filterPills" class="flex flex-wrap items-center gap-1.5">
+        <button onclick="setFilter('all')" data-filter="all" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-[#4A443C] text-white cursor-pointer">ทั้งหมด</button>
+        <button onclick="setFilter('math')" data-filter="math" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-[#B5C7D3]/60 hover:bg-[#B5C7D3] text-[#3A3631] cursor-pointer">คณิต</button>
+        <button onclick="setFilter('phys')" data-filter="phys" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-[#C9BED6]/60 hover:bg-[#C9BED6] text-[#3A3631] cursor-pointer">ฟิสิกส์</button>
+        <button onclick="setFilter('chem')" data-filter="chem" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-[#B8D0C1]/60 hover:bg-[#B8D0C1] text-[#3A3631] cursor-pointer">เคมี</button>
+        <button onclick="setFilter('bio')" data-filter="bio" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-[#EBC7C5]/60 hover:bg-[#EBC7C5] text-[#3A3631] cursor-pointer">ชีวะ</button>
+        <button onclick="setFilter('eng')" data-filter="eng" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-[#EFE3B8]/60 hover:bg-[#EFE3B8] text-[#3A3631] cursor-pointer">อังกฤษ / TPAT1</button>
+      </div>
+      <div class="w-full sm:w-64">
+        <input type="text" id="searchInput" oninput="render()" placeholder="ค้นหาชื่อบท หรือโน้ต..." class="w-full px-3.5 py-2 rounded-xl border border-[#E6E2DA] bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#B5C7D3]" />
+      </div>
+    </section>
+
+    <!-- Extra Filter Toolbar (Confidence / Focus Review / Archive) -->
+    <section class="no-print flex flex-wrap items-center gap-2 text-xs">
+      <select id="confFilter" onchange="render()" class="px-2.5 py-1.5 rounded-xl border border-[#E6E2DA] bg-white text-[#5C554C] cursor-pointer">
+        <option value="all">ความเข้าใจ: ทั้งหมด</option>
+        <option value="1">⭐ เฉพาะ 1 ดาว (ยังงง)</option>
+        <option value="2">⭐⭐ เฉพาะ 2 ดาว (พอได้)</option>
+        <option value="3">⭐⭐⭐ เฉพาะ 3 ดาว (แม่น)</option>
+      </select>
+      <button onclick="toggleFocusReviewMode()" id="focusReviewBtn" class="px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-white hover:bg-[#F4F1EC] font-semibold text-[#5C554C] transition-colors cursor-pointer">
+        🔥 โหมดอ่านก่อนสอบ
+      </button>
+      <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-white text-[#5C554C] cursor-pointer">
+        <input type="checkbox" id="hideCompletedChk" onchange="render()" class="rounded" />
+        <span>ซ่อนบทที่จบ 4 รอบแล้ว</span>
+      </label>
+      <button onclick="toggleDateFormat()" id="dateFmtBtn" class="px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-white hover:bg-[#F4F1EC] text-[#5C554C] cursor-pointer">
+        รูปแบบวันที่: 20 ธ.ค.
+      </button>
+    </section>
+
+    <!-- TABLE VIEW -->
+    <section id="tableView" class="bg-white border border-[#E6E2DA] rounded-2xl shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs sm:text-sm border-collapse">
+          <thead class="bg-[#FCFBF9] border-b border-[#EFECE6] text-[#8C857B] text-[11px] font-semibold">
+            <tr>
+              <th class="py-3 px-3 text-center whitespace-nowrap">วันที่เรียน</th>
+              <th class="py-3 px-3 text-center whitespace-nowrap">วิชา</th>
+              <th class="py-3 px-3 text-left min-w-[180px]">บทเรียน / เรื่องย่อย</th>
+              <th id="thRev0" class="py-3 px-2 text-center whitespace-nowrap">ทวน +1 วัน</th>
+              <th id="thRev1" class="py-3 px-2 text-center whitespace-nowrap">ทวน +3 วัน</th>
+              <th id="thRev2" class="py-3 px-2 text-center whitespace-nowrap">ทวน +7 วัน</th>
+              <th id="thRev3" class="py-3 px-2 text-center whitespace-nowrap">ทวน +14 วัน</th>
+              <th class="py-3 px-3 text-left min-w-[180px]">จุดพลาด / รูป / เสียง</th>
+              <th class="py-3 px-2 text-center whitespace-nowrap">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="rows" class="divide-y divide-[#F4F1EC]"></tbody>
+        </table>
+      </div>
+      <div id="emptyTableState" class="hidden py-10 text-center text-xs text-[#8C857B]">
+        ยังไม่มีรายการเรียนที่ตรงกับตัวกรอง ลองเพิ่มรายการใหม่ด้านบน หรือกด "🎲 โหลดข้อมูลทดลอง" ได้เลยค่ะ
+      </div>
+    </section>
+
+    <!-- CALENDAR VIEW -->
+    <section id="calendarView" class="hidden bg-white border border-[#E6E2DA] rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <button onclick="changeMonth(-1)" class="px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-xs font-semibold cursor-pointer">
+          ← เดือนก่อน
+        </button>
+        <h2 id="calTitle" class="text-base sm:text-lg font-bold text-[#3D3A35]">ธันวาคม 2026</h2>
+        <button onclick="changeMonth(1)" class="px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-xs font-semibold cursor-pointer">
+          เดือนถัดไป →
+        </button>
+      </div>
+
+      <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-[#8C857B] mb-2">
+        <div>จ.</div><div>อ.</div><div>พ.</div><div>พฤ.</div><div>ศ.</div><div>ส.</div><div>อา.</div>
+      </div>
+      <div id="calGrid" class="grid grid-cols-7 gap-1.5"></div>
+
+      <!-- Selected Day Panel -->
+      <div id="calDayDetail" class="mt-4 pt-4 border-t border-[#EFECE6]">
+        <h3 id="calDayTitle" class="text-sm font-bold text-[#3D3A35] mb-2">คลิกวันที่ในปฏิทินเพื่อดูรายการทบทวน</h3>
+        <div id="calDayList" class="space-y-2 text-xs text-[#6E675E]"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeEditOnBackdrop(event)">
+    <div class="bg-white border border-[#E6E2DA] rounded-2xl p-5 w-full max-w-md shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#3D3A35]">แก้ไขรายการเรียน</h3>
+        <button onclick="closeEditModal()" class="text-[#8C857B] hover:text-[#3D3A35] cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveEdit(event)" class="space-y-3">
+        <input type="hidden" id="editId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-[#8C857B] mb-1">วันที่เรียน</label>
+            <input type="date" id="editDate" required class="w-full px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-sm focus:outline-none focus:ring-2 focus:ring-[#B5C7D3]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#8C857B] mb-1">วิชา</label>
+            <select id="editSubject" class="w-full px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-sm focus:outline-none focus:ring-2 focus:ring-[#B5C7D3]">
+              <option value="math">คณิตศาสตร์</option>
+              <option value="phys">ฟิสิกส์</option>
+              <option value="chem">เคมี</option>
+              <option value="bio">ชีววิทยา</option>
+              <option value="eng">อังกฤษ / TPAT1</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#8C857B] mb-1">บทเรียน / เรื่องย่อย</label>
+          <input type="text" id="editTopic" required class="w-full px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-sm focus:outline-none focus:ring-2 focus:ring-[#B5C7D3]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#8C857B] mb-1">โน้ตจุดพลาด / หมายเหตุ</label>
+          <input type="text" id="editNote" class="w-full px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-sm focus:outline-none focus:ring-2 focus:ring-[#B5C7D3]" />
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="editConfidence" class="px-2.5 py-1.5 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-xs">
+            <option value="1">⭐ (ยังงง)</option>
+            <option value="2">⭐⭐ (พอได้)</option>
+            <option value="3">⭐⭐⭐ (แม่น)</option>
+          </select>
+          <input type="text" id="editTags" placeholder="#สูตร #โจทย์หลอก" class="flex-1 min-w-[120px] px-2.5 py-1.5 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-xs" />
+          <label class="inline-flex items-center gap-1 text-xs text-[#6E675E] cursor-pointer">
+            <input type="checkbox" id="editPinned" class="rounded" />
+            <span>📌 ปักหมุด</span>
+          </label>
+        </div>
+        <div class="space-y-2 pt-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-xs font-medium text-[#5C554C] cursor-pointer transition-colors">
+              <span>📷</span>
+              <span>แนบ/เพิ่มรูป</span>
+              <input type="file" id="editImageInput" accept="image/*" multiple class="hidden" onchange="handleImageSelect(event, 'edit')" />
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-xs font-medium text-[#5C554C] cursor-pointer transition-colors">
+              <span>📸</span>
+              <span>ถ่ายรูป</span>
+              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelect(event, 'edit')" />
+            </label>
+            <button type="button" onclick="pasteImageFromClipboard('edit')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-xs font-medium text-[#5C554C] cursor-pointer transition-colors">
+              <span>📋</span>
+              <span>วางรูป</span>
+            </button>
+            <button type="button" id="editRecordBtn" onclick="toggleRecording('edit')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-xs font-medium text-[#5C554C] cursor-pointer transition-colors">
+              <span id="editRecordIcon">🎙️</span>
+              <span id="editRecordText">อัดเสียงใหม่</span>
+            </button>
+          </div>
+          <div id="editMediaPreview" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl border border-[#E6E2DA] bg-white text-sm font-medium text-[#6E675E] hover:bg-[#F4F1EC] cursor-pointer">
+            ยกเลิก
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#4A443C] hover:bg-[#3A352E] text-white text-sm font-semibold cursor-pointer">
+            บันทึกการแก้ไข
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="imageModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeImageModal()">
+    <div class="relative max-w-2xl w-full flex flex-col items-center gap-3" onclick="event.stopPropagation()">
+      <img id="lightboxImg" src="" alt="รูปจุดพลาด" class="max-h-[80vh] w-auto rounded-2xl border-2 border-white/20 shadow-2xl object-contain bg-white" />
+      <button onclick="closeImageModal()" class="px-4 py-1.5 rounded-full bg-white text-[#3D3A35] text-xs font-semibold shadow cursor-pointer">
+        ปิดรูปภาพ ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Exam Countdown & Custom Intervals) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target.id==='settingsModal') closeSettingsModal()">
+    <div class="bg-white border border-[#E6E2DA] rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#3D3A35]">ตั้งค่าวันสอบ &amp; รอบทวน</h3>
+        <button onclick="closeSettingsModal()" class="text-[#8C857B] hover:text-[#3D3A35] cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveSettings(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-[#8C857B] mb-1">ชื่อการสอบ</label>
+          <input type="text" id="setExamName" placeholder="เช่น A-Level / TPAT1" class="w-full px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#8C857B] mb-1">วันสอบ</label>
+          <input type="date" id="setExamDate" class="w-full px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#8C857B] mb-1">สูตรรอบทวน 4 รอบ (คั่นด้วยลูกน้ำ เช่น 1,3,7,14)</label>
+          <input type="text" id="setIntervals" placeholder="1,3,7,14" class="w-full px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl border border-[#E6E2DA] bg-white text-xs font-medium text-[#6E675E] cursor-pointer">ยกเลิก</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#4A443C] text-white text-xs font-semibold cursor-pointer">บันทึกตั้งค่า</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Flashcard Random Review Modal -->
+  <div id="flashcardModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target.id==='flashcardModal') closeFlashcardModal()">
+    <div class="bg-white border border-[#E6E2DA] rounded-2xl p-5 w-full max-w-md shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#3D3A35]">🃏 สุ่มทวนจุดพลาด</h3>
+        <button onclick="closeFlashcardModal()" class="text-[#8C857B] hover:text-[#3D3A35] cursor-pointer">✕</button>
+      </div>
+      <div id="flashcardBody" class="space-y-3 text-sm"></div>
+      <div class="flex items-center justify-between pt-2">
+        <button type="button" onclick="toggleFlashcardAnswer()" id="flashRevealBtn" class="px-3.5 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] text-xs font-semibold text-[#3D3A35] cursor-pointer">
+          ดูเฉลย / จุดพลาด
+        </button>
+        <button type="button" onclick="nextFlashcard()" class="px-4 py-2 rounded-xl bg-[#4A443C] hover:bg-[#3A352E] text-white text-xs font-semibold cursor-pointer">
+          สุ่มข้อต่อไป →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target.id==='authModal') closeAuthModal()">
+    <div class="bg-white border border-[#E6E2DA] rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#3D3A35]">บัญชีผู้ใช้ &amp; ซิงค์ข้อมูล</h3>
+        <button onclick="closeAuthModal()" class="text-[#8C857B] hover:text-[#3D3A35] cursor-pointer">✕</button>
+      </div>
+      <div id="authLoggedInBox" class="hidden space-y-3">
+        <div class="p-3 rounded-xl bg-[#F4F1EC] text-xs text-[#5C554C] break-all">
+          <div class="font-semibold text-[#3D3A35] mb-1">สถานะ: เข้าสู่ระบบแล้ว</div>
+          <div id="authUserLabel">-</div>
+        </div>
+        <button onclick="handleSignOut()" class="w-full py-2 rounded-xl border border-[#C96A6A] text-[#A94442] hover:bg-[#FBEAEA] text-xs font-semibold cursor-pointer">
+          ออกจากระบบ
+        </button>
+      </div>
+      <form id="authForm" onsubmit="handleEmailAuth(event)" class="space-y-3">
+        <p class="text-xs text-[#8C857B]">ล็อกอินด้วยอีเมลเพื่อซิงค์ข้อมูลระหว่างโทรศัพท์และ iPad อัตโนมัติ</p>
+        <div>
+          <label class="block text-xs font-medium text-[#8C857B] mb-1">อีเมล</label>
+          <input type="email" id="authEmail" placeholder="name@example.com" class="w-full px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-sm" required />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#8C857B] mb-1">รหัสผ่าน</label>
+          <input type="password" id="authPass" placeholder="อย่างน้อย 6 ตัวอักษร" minlength="6" class="w-full px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-sm" required />
+        </div>
+        <div id="authError" class="hidden text-xs text-[#A94442] bg-[#FBEAEA] p-2 rounded-lg"></div>
+        <div class="flex gap-2">
+          <button type="submit" data-mode="login" onclick="window._authMode='login'" class="flex-1 py-2 rounded-xl bg-[#4A443C] text-white text-xs font-semibold cursor-pointer">
+            เข้าสู่ระบบ
+          </button>
+          <button type="submit" data-mode="signup" onclick="window._authMode='signup'" class="flex-1 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-[#3D3A35] text-xs font-semibold cursor-pointer">
+            สมัครสมาชิก
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Message Box (replaces alert) -->
+  <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#3D3A35] text-white text-xs font-medium shadow-lg transition-opacity flex items-center gap-3"></div>
+
+  <!-- Pomodoro Timer Modal -->
+  <div id="pomodoroModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target.id==='pomodoroModal') closePomodoroModal()">
+    <div class="bg-white border border-[#E6E2DA] rounded-2xl p-5 w-full max-w-xs shadow-xl space-y-4 text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#3D3A35]">⏱️ โหมดจับเวลาอ่าน</h3>
+        <button onclick="closePomodoroModal()" class="text-[#8C857B] hover:text-[#3D3A35] cursor-pointer">✕</button>
+      </div>
+      <div id="pomoDisplay" class="text-5xl font-bold tracking-wider text-[#3D3A35] py-3 bg-[#FCFBF9] rounded-2xl border border-[#E6E2DA]">25:00</div>
+      <div class="flex justify-center gap-2 text-xs">
+        <button onclick="setPomoMinutes(25)" class="px-3 py-1 rounded-lg border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] cursor-pointer">25 นาที</button>
+        <button onclick="setPomoMinutes(50)" class="px-3 py-1 rounded-lg border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] cursor-pointer">50 นาที</button>
+        <button onclick="setPomoMinutes(5)" class="px-3 py-1 rounded-lg border border-[#E6E2DA] bg-[#FCFBF9] hover:bg-[#F4F1EC] cursor-pointer">พัก 5 นาที</button>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="togglePomoTimer()" id="pomoToggleBtn" class="flex-1 py-2 rounded-xl bg-[#4A443C] text-white text-xs font-semibold cursor-pointer">เริ่มจับเวลา</button>
+        <button onclick="resetPomoTimer()" class="px-4 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-xs font-semibold text-[#5C554C] cursor-pointer">รีเซ็ต</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Subjects Modal -->
+  <div id="subjectsModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target.id==='subjectsModal') closeSubjectsModal()">
+    <div class="bg-white border border-[#E6E2DA] rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#3D3A35]">🎨 จัดการวิชาและสี</h3>
+        <button onclick="closeSubjectsModal()" class="text-[#8C857B] hover:text-[#3D3A35] cursor-pointer">✕</button>
+      </div>
+      <div id="subjectsList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+      <form onsubmit="addCustomSubject(event)" class="flex gap-2 pt-2 border-t border-[#F4F1EC]">
+        <input type="text" id="newSubName" placeholder="ชื่อวิชาใหม่" required class="flex-1 px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-xs" />
+        <input type="color" id="newSubColor" value="#D4E2D4" class="w-10 h-8 rounded-lg border border-[#E6E2DA] cursor-pointer" />
+        <button type="submit" class="px-3 py-1.5 rounded-xl bg-[#4A443C] text-white text-xs font-semibold cursor-pointer">เพิ่ม</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      deleteDoc,
+      collection,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Constants
+    const SUBJECTS = {
+      math: { label: 'คณิต', color: '#B5C7D3', dot: '#6C8CA3' },
+      phys: { label: 'ฟิสิกส์', color: '#C9BED6', dot: '#8A77A3' },
+      chem: { label: 'เคมี', color: '#B8D0C1', dot: '#749B82' },
+      bio:  { label: 'ชีวะ', color: '#EBC7C5', dot: '#C28581' },
+      eng:  { label: 'อังกฤษ/TPAT1', color: '#EFE3B8', dot: '#B5A159' }
+    };
+    let OFFSETS = [1, 3, 7, 14];
+    let examName = 'วันสอบ';
+    let examDate = '';
+    let themeName = 'cream';
+    let dateFormatMode = 'thai'; // 'thai' | 'numeric'
+    let focusReviewMode = false;
+    let dailyGoalText = '';
+    let dailyGoalDone = false;
+    let lastDeletedItem = null;
+    const THAI_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
+    // Default starter items when using offline/demo mode
+    const DEFAULT_ITEMS = [
+      {
+        id: 'demo-1',
+        date: formatISO(new Date()),
+        subject: 'math',
+        topic: 'ลอการิทึม (สมการ)',
+        note: 'ลืมเช็กเงื่อนไขหลัง log ต้อง > 0 เสมอ',
+        confidence: 2,
+        tags: '#สูตร #โจทย์หลอก',
+        pinned: true,
+        image: '',
+        images: [],
+        audio: '',
+        audioClips: [],
+        done: [false, false, false, false]
+      },
+      {
+        id: 'demo-2',
+        date: addDaysISO(formatISO(new Date()), -1),
+        subject: 'chem',
+        topic: 'ปริมาณสารสัมพันธ์',
+        note: 'แม่นแล้ว เน้นโจทย์ประยุกต์หลายขั้นตอน',
+        confidence: 3,
+        tags: '#คำนวณ',
+        pinned: false,
+        image: '',
+        images: [],
+        audio: '',
+        done: [true, false, false, false]
+      },
+      {
+        id: 'demo-3',
+        date: addDaysISO(formatISO(new Date()), -3),
+        subject: 'bio',
+        topic: 'พันธุศาสตร์',
+        note: 'ระวังโอกาสข้ามรุ่นในโจทย์ pedigree',
+        confidence: 1,
+        tags: '#ต้องจำ #โจทย์หลอก',
+        pinned: true,
+        image: '',
+        images: [],
+        audio: '',
+        done: [true, false, false, false]
+      },
+      {
+        id: 'demo-4',
+        date: addDaysISO(formatISO(new Date()), -7),
+        subject: 'phys',
+        topic: 'กลศาสตร์ (นิวตัน)',
+        note: 'ลืมแตกแรงบนพื้นเอียง sin กับ cos สลับกัน',
+        confidence: 2,
+        tags: '#คำนวณผิด',
+        pinned: false,
+        image: '',
+        images: [],
+        audio: '',
+        done: [true, true, false, false]
+      },
+      {
+        id: 'demo-5',
+        date: addDaysISO(formatISO(new Date()), -14),
+        subject: 'eng',
+        topic: 'Reading Comprehension (Inference)',
+        note: 'อ่านคำถามก่อนสแกนหา keyword ในย่อหน้า',
+        confidence: 3,
+        tags: '#เทคนิค',
+        pinned: false,
+        image: '',
+        images: [],
+        audio: '',
+        done: [true, true, true, false]
+      }
+    ];
+
+    // State
+    let app = null;
+    let auth = null;
+    let db = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+
+    let data = [...DEFAULT_ITEMS];
+    let currentView = 'table';
+    let currentFilter = 'all';
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let selectedCalDate = formatISO(new Date());
+
+    const mediaState = {
+      add: { images: [], audio: '', clips: [] },
+      edit: { images: [], audio: '', clips: [] }
+    };
+    let activeRecorder = null;
+    let activeRecordMode = null;
+    let recordedChunks = [];
+
+    // Helper: Date formatting
+    function formatISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function addDaysISO(dateStr, days) {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() + days);
+      return formatISO(d);
+    }
+
+    function formatThaiShort(dateStr, addDays = 0) {
+      const d = new Date(dateStr + 'T00:00:00');
+      d.setDate(d.getDate() + addDays);
+      if (dateFormatMode === 'numeric') {
+        return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+      }
+      return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, undoAction = null) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.innerHTML = `<span>${escapeHtml(msg)}</span>${undoAction ? `<button onclick="window._runUndo()" class="px-2 py-0.5 rounded bg-white text-[#3D3A35] font-semibold cursor-pointer">เลิกทำ</button>` : ''}`;
+      window._runUndo = () => {
+        if (undoAction) undoAction();
+        box.classList.add('hidden');
+      };
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), undoAction ? 5000 : 2600);
+    }
+
+    function setSaveStatus(text, dotClass = 'bg-emerald-500') {
+      const t = document.getElementById('saveText');
+      const d = document.getElementById('saveDot');
+      if (t) t.textContent = text;
+      if (d) d.className = `w-2 h-2 rounded-full ${dotClass}`;
+    }
+
+    // Initialize Firebase (supports both preview environment and standalone GitHub Pages)
+    async function initCloud() {
+      const defaultFirebaseConfig = {
+        apiKey: "AIzaSyB6P4hyNSHrrcHgZ_jH36qzlY96Q9GGNlM",
+        authDomain: "alevel-prep-b4c9a.firebaseapp.com",
+        projectId: "alevel-prep-b4c9a",
+        storageBucket: "alevel-prep-b4c9a.firebasestorage.app",
+        messagingSenderId: "751324208684",
+        appId: "1:751324208684:web:4549b264610c6568c5bb89",
+        measurementId: "G-V2G9YMF7F1"
+      };
+      try {
+        const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+          ? JSON.parse(__firebase_config)
+          : defaultFirebaseConfig;
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          updateAuthUI();
+          if (user && db) {
+            subscribeToItems(user.uid);
+            subscribeToSettings(user.uid);
+          } else {
+            if (unsubscribeSnapshot) unsubscribeSnapshot();
+            setSaveStatus('ยังไม่ได้เข้าสู่ระบบ', 'bg-amber-400');
+            render();
+          }
+        });
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        setSaveStatus('โหมดออฟไลน์', 'bg-amber-400');
+        render();
+      }
+    }
+
+    function subscribeToItems(uid) {
+      if (!db || !uid) return;
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+      const colRef = collection(db, 'artifacts', appId, 'users', uid, 'study_items');
+      unsubscribeSnapshot = onSnapshot(colRef, (snap) => {
+        const items = [];
+        snap.forEach((docSnap) => {
+          items.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        data = items.length > 0 ? items : [];
+        setSaveStatus('ซิงค์อัตโนมัติแล้ว', 'bg-emerald-500');
+        render();
+      }, (err) => {
+        console.error('Snapshot error:', err);
+        setSaveStatus('ซิงค์ไม่สำเร็จ', 'bg-rose-500');
+        render();
+      });
+    }
+
+    function subscribeToSettings(uid) {
+      if (!db || !uid) return;
+      const settingsRef = doc(db, 'artifacts', appId, 'users', uid, 'meta', 'settings');
+      onSnapshot(settingsRef, (snap) => {
+        if (!snap.exists()) return;
+        const s = snap.data();
+        if (s.examName) examName = s.examName;
+        if (typeof s.examDate === 'string') examDate = s.examDate;
+        if (Array.isArray(s.offsets) && s.offsets.length === 4) OFFSETS = s.offsets;
+        if (s.subjects && typeof s.subjects === 'object') {
+          Object.keys(SUBJECTS).forEach(k => delete SUBJECTS[k]);
+          Object.assign(SUBJECTS, s.subjects);
+          syncSubjectSelectors();
+        }
+        if (s.themeName) {
+          themeName = s.themeName;
+          document.body.setAttribute('data-theme', themeName);
+          const sel = document.getElementById('themeSelect');
+          if (sel) sel.value = themeName;
+        }
+        if (typeof s.dailyGoalText === 'string') {
+          dailyGoalText = s.dailyGoalText;
+          const inp = document.getElementById('dailyGoalText');
+          if (inp && document.activeElement !== inp) inp.value = dailyGoalText;
+        }
+        if (typeof s.dailyGoalDone === 'boolean') {
+          dailyGoalDone = s.dailyGoalDone;
+          const chk = document.getElementById('dailyGoalDone');
+          if (chk) chk.checked = dailyGoalDone;
+        }
+        updateSettingsUI();
+        render();
+      });
+    }
+
+    async function saveSettingsToCloud() {
+      if (!currentUser || !db) return;
+      try {
+        await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'meta', 'settings'), {
+          examName,
+          examDate,
+          offsets: OFFSETS,
+          subjects: SUBJECTS,
+          themeName,
+          dailyGoalText,
+          dailyGoalDone
+        });
+      } catch (err) {
+        console.error('Save settings error:', err);
+      }
+    }
+
+    window.changeTheme = (val) => {
+      themeName = val;
+      document.body.setAttribute('data-theme', val);
+      saveSettingsToCloud();
+    };
+
+    window.saveDailyGoal = () => {
+      dailyGoalText = (document.getElementById('dailyGoalText')?.value || '').trim();
+      dailyGoalDone = Boolean(document.getElementById('dailyGoalDone')?.checked);
+      saveSettingsToCloud();
+    };
+
+    window.toggleFocusReviewMode = () => {
+      focusReviewMode = !focusReviewMode;
+      const btn = document.getElementById('focusReviewBtn');
+      if (btn) btn.className = focusReviewMode
+        ? 'px-3 py-1.5 rounded-xl bg-[#4A443C] text-white font-semibold cursor-pointer'
+        : 'px-3 py-1.5 rounded-xl border border-[#E6E2DA] bg-white hover:bg-[#F4F1EC] font-semibold text-[#5C554C] transition-colors cursor-pointer';
+      render();
+    };
+
+    window.toggleDateFormat = () => {
+      dateFormatMode = dateFormatMode === 'thai' ? 'numeric' : 'thai';
+      const btn = document.getElementById('dateFmtBtn');
+      if (btn) btn.textContent = dateFormatMode === 'thai' ? 'รูปแบบวันที่: 20 ธ.ค.' : 'รูปแบบวันที่: 20/12';
+      render();
+    };
+
+    window.snoozeItem = async (id, days = 1) => {
+      const item = data.find(i => i.id === id);
+      if (!item) return;
+      item.date = addDaysISO(item.date, days);
+      if (currentUser && db) await saveItemToCloud(item);
+      else render();
+      showToast(`เลื่อนคิว "${item.topic}" ไปอีก +${days} วันแล้ว`);
+    };
+
+    window.resetItemReviews = async (id) => {
+      const item = data.find(i => i.id === id);
+      if (!item) return;
+      item.done = [false, false, false, false];
+      item.date = formatISO(new Date());
+      if (currentUser && db) await saveItemToCloud(item);
+      else render();
+      showToast(`รีเซ็ตรอบทวน "${item.topic}" เริ่มใหม่วันนี้แล้ว`);
+    };
+
+    window.startPomoForTopic = (topic) => {
+      window.openPomodoroModal();
+      showToast(`เริ่มโฟกัสเรื่อง: ${topic}`);
+    };
+
+    function playChimeSound() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.25);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.2);
+      } catch (e) {}
+    }
+
+    async function saveItemToCloud(item) {
+      if (!currentUser || !db) return;
+      try {
+        setSaveStatus('กำลังบันทึก...', 'bg-amber-400');
+        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'study_items', item.id);
+        await setDoc(docRef, {
+          date: item.date,
+          subject: item.subject,
+          topic: item.topic,
+          note: item.note || '',
+          image: item.image || (item.images?.[0] || ''),
+          images: Array.isArray(item.images) ? item.images : (item.image ? [item.image] : []),
+          audio: item.audio || (item.audioClips?.[0] || ''),
+          audioClips: Array.isArray(item.audioClips) ? item.audioClips : (item.audio ? [item.audio] : []),
+          confidence: Number(item.confidence) || 2,
+          tags: item.tags || '',
+          pinned: Boolean(item.pinned),
+          done: Array.isArray(item.done) ? item.done : [false, false, false, false]
+        });
+        setSaveStatus('ซิงค์อัตโนมัติแล้ว', 'bg-emerald-500');
+      } catch (err) {
+        console.error('Save error:', err);
+        setSaveStatus('บันทึกไม่สำเร็จ', 'bg-rose-500');
+        showToast('ไม่สามารถบันทึกข้อมูลได้');
+      }
+    }
+
+    async function deleteItemFromCloud(id) {
+      if (!currentUser || !db) return;
+      try {
+        setSaveStatus('กำลังลบ...', 'bg-amber-400');
+        await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'study_items', id));
+        setSaveStatus('ซิงค์อัตโนมัติแล้ว', 'bg-emerald-500');
+      } catch (err) {
+        console.error('Delete error:', err);
+        showToast('ลบข้อมูลไม่สำเร็จ');
+      }
+    }
+
+    // Auth UI & Actions
+    function updateAuthUI() {
+      const btn = document.getElementById('authBtn');
+      const loggedBox = document.getElementById('authLoggedInBox');
+      const form = document.getElementById('authForm');
+      const label = document.getElementById('authUserLabel');
+      if (currentUser && !currentUser.isAnonymous) {
+        btn.textContent = 'บัญชีของฉัน';
+        loggedBox.classList.remove('hidden');
+        form.classList.add('hidden');
+        label.textContent = currentUser.email || currentUser.uid;
+      } else {
+        btn.textContent = 'เข้าสู่ระบบ';
+        loggedBox.classList.add('hidden');
+        form.classList.remove('hidden');
+      }
+    }
+
+    window.openAuthModal = () => {
+      document.getElementById('authError').classList.add('hidden');
+      document.getElementById('authModal').classList.remove('hidden');
+    };
+    window.closeAuthModal = () => document.getElementById('authModal').classList.add('hidden');
+
+    window.handleEmailAuth = async (e) => {
+      e.preventDefault();
+      if (!auth) {
+        showToast('โหมดออฟไลน์ยังไม่รองรับการล็อกอิน');
+        return;
+      }
+      const email = document.getElementById('authEmail').value.trim();
+      const pass = document.getElementById('authPass').value;
+      const errBox = document.getElementById('authError');
+      errBox.classList.add('hidden');
+      try {
+        if (window._authMode === 'signup') {
+          await createUserWithEmailAndPassword(auth, email, pass);
+          showToast('สมัครสมาชิกและเข้าสู่ระบบสำเร็จ');
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+          showToast('เข้าสู่ระบบสำเร็จ');
+        }
+        window.closeAuthModal();
+      } catch (err) {
+        errBox.textContent = err.message || 'ไม่สามารถดำเนินการได้';
+        errBox.classList.remove('hidden');
+      }
+    };
+
+    window.handleSignOut = async () => {
+      if (!auth) return;
+      try {
+        await signOut(auth);
+        window.closeAuthModal();
+        showToast('ออกจากระบบแล้ว');
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    // View & Filter
+    window.switchView = (view) => {
+      currentView = view;
+      const tView = document.getElementById('tableView');
+      const cView = document.getElementById('calendarView');
+      const bT = document.getElementById('btnTable');
+      const bC = document.getElementById('btnCal');
+      if (view === 'table') {
+        tView.classList.remove('hidden');
+        cView.classList.add('hidden');
+        bT.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-[#3D3A35] shadow-sm cursor-pointer';
+        bC.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-[#8C857B] hover:text-[#3D3A35] cursor-pointer';
+      } else {
+        tView.classList.add('hidden');
+        cView.classList.remove('hidden');
+        bC.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-[#3D3A35] shadow-sm cursor-pointer';
+        bT.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-[#8C857B] hover:text-[#3D3A35] cursor-pointer';
+        renderCalendar();
+      }
+    };
+
+    window.setFilter = (filter) => {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach((btn) => {
+        const key = btn.getAttribute('data-filter');
+        if (key === filter) {
+          btn.classList.add('ring-2', 'ring-[#4A443C]');
+        } else {
+          btn.classList.remove('ring-2', 'ring-[#4A443C]');
+        }
+      });
+      render();
+    };
+
+    // Media Handlers (Compress Image + Paste + Voice Note with Undo History)
+    function compressAndSetImage(file, mode) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSize = 800;
+          let { width, height } = img;
+          if (width > maxSize || height > maxSize) {
+            if (width > height) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+          if (!Array.isArray(mediaState[mode].images)) mediaState[mode].images = [];
+          mediaState[mode].images.push(dataUrl);
+          renderMediaPreview(mode);
+          showToast('แนบรูปเรียบร้อยแล้ว');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    window.handleImageSelect = function(event, mode) {
+      const files = Array.from(event.target.files || []);
+      files.forEach(file => compressAndSetImage(file, mode));
+      event.target.value = '';
+    };
+
+    window.pasteImageFromClipboard = async function(mode) {
+      if (!navigator.clipboard || !navigator.clipboard.read) {
+        showToast('เบราว์เซอร์นี้ไม่รองรับการกดปุ่มวางรูป ลองใช้ปุ่ม "แนบรูป" หรือกด Ctrl+V แทนนะคะ');
+        return;
+      }
+      try {
+        const items = await navigator.clipboard.read();
+        let found = false;
+        for (const item of items) {
+          const imgType = item.types.find(t => t.startsWith('image/'));
+          if (imgType) {
+            const blob = await item.getType(imgType);
+            compressAndSetImage(blob, mode);
+            found = true;
+          }
+        }
+        if (!found) showToast('ไม่พบรูปภาพในคลิปบอร์ด กรุณาคัดลอกรูปก่อนแล้วค่อยกดวางนะคะ');
+      } catch (err) {
+        console.error('Clipboard read error:', err);
+        showToast('กรุณากด "อนุญาต (Paste)" เพื่อวางรูปภาพจากคลิปบอร์ดค่ะ');
+      }
+    };
+
+    // Paste image directly from clipboard (Ctrl+V / Cmd+V)
+    document.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (!file) continue;
+          const isEditOpen = !document.getElementById('editModal').classList.contains('hidden');
+          compressAndSetImage(file, isEditOpen ? 'edit' : 'add');
+          break;
+        }
+      }
+    });
+
+    window.toggleRecording = async function(mode) {
+      if (activeRecorder && activeRecorder.state === 'recording') {
+        activeRecorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('เบราว์เซอร์นี้ไม่รองรับไมโครโฟน');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        activeRecordMode = mode;
+        const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '';
+        activeRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+        activeRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+
+        activeRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: activeRecorder.mimeType || 'audio/webm' });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const st = mediaState[activeRecordMode];
+            if (!Array.isArray(st.clips)) st.clips = [];
+            st.clips.push(reader.result);
+            st.audio = st.clips[st.clips.length - 1];
+            renderMediaPreview(activeRecordMode);
+            showToast(`เพิ่มเสียงท่อนที่ ${st.clips.length} แล้ว`);
+          };
+          reader.readAsDataURL(blob);
+          stream.getTracks().forEach(t => t.stop());
+          updateRecordButtonUI(activeRecordMode, false);
+          activeRecorder = null;
+          activeRecordMode = null;
+        };
+
+        activeRecorder.start();
+        updateRecordButtonUI(mode, true);
+      } catch (err) {
+        console.error('Mic error:', err);
+        showToast('ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน');
+      }
+    };
+
+    function updateRecordButtonUI(mode, isRecording) {
+      const icon = document.getElementById(`${mode}RecordIcon`);
+      const text = document.getElementById(`${mode}RecordText`);
+      const btn = document.getElementById(`${mode}RecordBtn`);
+      if (isRecording) {
+        if (icon) icon.textContent = '⏹️';
+        if (text) text.textContent = 'หยุดอัด';
+        if (btn) btn.classList.add('bg-[#FBEAEA]', 'border-[#C96A6A]', 'text-[#A94442]');
+      } else {
+        if (icon) icon.textContent = '🎙️';
+        if (text) text.textContent = mode === 'edit' ? 'อัดเสียงใหม่' : 'อัดเสียงโน้ต';
+        if (btn) btn.classList.remove('bg-[#FBEAEA]', 'border-[#C96A6A]', 'text-[#A94442]');
+      }
+    }
+
+    window.undoAudio = function(mode) {
+      const st = mediaState[mode];
+      if (!st || !Array.isArray(st.clips) || st.clips.length === 0) return;
+      st.clips.pop();
+      st.audio = st.clips.length > 0 ? st.clips[st.clips.length - 1] : '';
+      renderMediaPreview(mode);
+    };
+
+    window.removeAudioClip = function(mode, idx) {
+      const st = mediaState[mode];
+      if (!st || !Array.isArray(st.clips)) return;
+      st.clips.splice(idx, 1);
+      st.audio = st.clips.length > 0 ? st.clips[st.clips.length - 1] : '';
+      renderMediaPreview(mode);
+    };
+
+    window.clearMedia = function(mode, type, idx = -1) {
+      if (type === 'image') {
+        if (idx >= 0) mediaState[mode].images.splice(idx, 1);
+        else mediaState[mode].images = [];
+      } else if (type === 'audio') {
+        mediaState[mode].audio = '';
+        mediaState[mode].clips = [];
+      }
+      renderMediaPreview(mode);
+    };
+
+    function renderMediaPreview(mode) {
+      const box = document.getElementById(`${mode}MediaPreview`);
+      if (!box) return;
+      const { images = [], clips = [] } = mediaState[mode];
+      let html = '';
+      images.forEach((src, i) => {
+        html += `
+          <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-xl bg-[#F4F1EC] border border-[#E6E2DA] text-xs">
+            <img src="${src}" class="w-6 h-6 rounded object-cover cursor-pointer" onclick="openImageModal('${src}')" />
+            <button type="button" onclick="clearMedia('${mode}', 'image', ${i})" class="text-[#8C857B] hover:text-[#C96A6A] cursor-pointer">✕</button>
+          </div>`;
+      });
+      if (clips.length > 0) {
+        html += `<div class="flex flex-wrap items-center gap-1.5">`;
+        clips.forEach((src, i) => {
+          html += `
+            <div class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-[#F4F1EC] border border-[#E6E2DA] text-[11px]">
+              <span class="font-semibold text-[#5C554C]">#${i + 1}</span>
+              <audio src="${src}" controls class="h-6 w-32 sm:w-36"></audio>
+              <button type="button" onclick="removeAudioClip('${mode}', ${i})" title="ลบท่อนนี้" class="text-[#8C857B] hover:text-[#C96A6A] cursor-pointer">✕</button>
+            </div>`;
+        });
+        html += `
+          <button type="button" onclick="undoAudio('${mode}')" title="ลบท่อนล่าสุด" class="px-2 py-1 rounded-lg bg-white border border-[#E6E2DA] hover:bg-[#EFECE6] text-[11px] font-medium text-[#5C554C] cursor-pointer">↩ ย้อน (${clips.length})</button>
+        </div>`;
+      }
+      box.innerHTML = html;
+    }
+
+    window.openImageModal = (src) => {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('imageModal').classList.remove('hidden');
+    };
+    window.closeImageModal = () => document.getElementById('imageModal').classList.add('hidden');
+
+    // Settings Modal (Exam Countdown & Custom Intervals)
+    function updateSettingsUI() {
+      const lbl = document.getElementById('intervalLabel');
+      if (lbl) lbl.textContent = `เรียนวันแรก (D0) → ${OFFSETS.map(o => `+${o} วัน`).join(' → ')}`;
+      OFFSETS.forEach((o, i) => {
+        const th = document.getElementById(`thRev${i}`);
+        if (th) th.textContent = `ทวน +${o} วัน`;
+      });
+      const cd = document.getElementById('examCountdownText');
+      if (cd) {
+        if (examDate) {
+          const diff = Math.ceil((new Date(examDate + 'T00:00:00') - new Date(formatISO(new Date()) + 'T00:00:00')) / 86400000);
+          cd.textContent = diff > 0 ? `${examName}: อีก ${diff} วัน` : (diff === 0 ? `${examName}: วันนี้!` : `${examName}: ผ่านไปแล้ว ${Math.abs(diff)} วัน`);
+        } else {
+          cd.textContent = 'ตั้งค่าวันสอบ';
+        }
+      }
+    }
+
+    window.openSettingsModal = () => {
+      document.getElementById('setExamName').value = examName || '';
+      document.getElementById('setExamDate').value = examDate || '';
+      document.getElementById('setIntervals').value = OFFSETS.join(',');
+      document.getElementById('settingsModal').classList.remove('hidden');
+    };
+    window.closeSettingsModal = () => document.getElementById('settingsModal').classList.add('hidden');
+
+    window.saveSettings = (e) => {
+      e.preventDefault();
+      examName = document.getElementById('setExamName').value.trim() || 'วันสอบ';
+      examDate = document.getElementById('setExamDate').value;
+      const raw = document.getElementById('setIntervals').value
+        .split(',')
+        .map(s => parseInt(s.trim(), 10))
+        .filter(n => !isNaN(n) && n > 0);
+      if (raw.length === 4) {
+        OFFSETS = raw;
+      } else if (raw.length > 0) {
+        OFFSETS = [raw[0], raw[1] || raw[0] + 2, raw[2] || raw[0] + 6, raw[3] || raw[0] + 13];
+      }
+      updateSettingsUI();
+      saveSettingsToCloud();
+      window.closeSettingsModal();
+      render();
+      showToast('บันทึกการตั้งค่าแล้ว');
+    };
+
+    // Flashcard Random Review Modal
+    let currentFlashItem = null;
+    let flashAnswerShown = false;
+
+    window.openFlashcardModal = () => {
+      document.getElementById('flashcardModal').classList.remove('hidden');
+      window.nextFlashcard();
+    };
+    window.closeFlashcardModal = () => document.getElementById('flashcardModal').classList.add('hidden');
+
+    window.nextFlashcard = () => {
+      const pool = data.filter(i => i.note || i.image || i.audio);
+      const source = pool.length > 0 ? pool : data;
+      const body = document.getElementById('flashcardBody');
+      if (source.length === 0) {
+        body.innerHTML = `<p class="text-xs text-[#8C857B] text-center py-6">ยังไม่มีรายการให้สุ่มทบทวน</p>`;
+        return;
+      }
+      currentFlashItem = source[Math.floor(Math.random() * source.length)];
+      flashAnswerShown = false;
+      renderFlashcard();
+    };
+
+    window.toggleFlashcardAnswer = () => {
+      flashAnswerShown = !flashAnswerShown;
+      renderFlashcard();
+    };
+
+    function renderFlashcard() {
+      const body = document.getElementById('flashcardBody');
+      const btn = document.getElementById('flashRevealBtn');
+      if (!currentFlashItem) return;
+      const sub = SUBJECTS[currentFlashItem.subject] || SUBJECTS.math;
+      btn.textContent = flashAnswerShown ? 'ซ่อนจุดพลาด' : 'ดูเฉลย / จุดพลาด';
+      body.innerHTML = `
+        <div class="p-4 rounded-2xl border border-[#E6E2DA] bg-[#FCFBF9] space-y-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background:${sub.color}">${sub.label}</span>
+          <div class="text-base font-bold text-[#3D3A35]">${escapeHtml(currentFlashItem.topic)}</div>
+          <div class="text-[11px] text-[#8C857B]">เรียนเมื่อ ${formatThaiShort(currentFlashItem.date)}</div>
+        </div>
+        ${flashAnswerShown ? `
+          <div class="p-4 rounded-2xl border border-[#E6E2DA] bg-[#F4F1EC] space-y-2">
+            <div class="text-xs font-semibold text-[#5C554C]">จุดพลาด / โน้ตที่จดไว้:</div>
+            <p class="text-sm text-[#3D3A35]">${currentFlashItem.note ? escapeHtml(currentFlashItem.note) : 'ไม่มีข้อความโน้ต'}</p>
+            ${currentFlashItem.image ? `<img src="${currentFlashItem.image}" onclick="openImageModal('${currentFlashItem.image}')" class="max-h-48 rounded-xl border border-[#E6E2DA] cursor-pointer object-contain bg-white" />` : ''}
+            ${currentFlashItem.audio ? `<audio src="${currentFlashItem.audio}" controls class="w-full h-8"></audio>` : ''}
+          </div>
+        ` : `<div class="text-center py-4 text-xs text-[#8C857B]">ลองนึกทบทวนในใจก่อน แล้วกด "ดูเฉลย / จุดพลาด"</div>`}
+      `;
+    }
+
+    // Render Main Dashboard
+    window.render = function() {
+      const search = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const confFilter = document.getElementById('confFilter')?.value || 'all';
+      const hideCompleted = Boolean(document.getElementById('hideCompletedChk')?.checked);
+      const filtered = data.filter((item) => {
+        if (currentFilter !== 'all' && item.subject !== currentFilter) return false;
+        if (confFilter !== 'all' && String(Number(item.confidence) || 2) !== confFilter) return false;
+        if (hideCompleted && (item.done || []).every(Boolean)) return false;
+        if (focusReviewMode) {
+          const hasMedia = (item.images && item.images.length > 0) || Boolean(item.image) || Boolean(item.audio);
+          if (!item.pinned && Number(item.confidence) !== 1 && !hasMedia) return false;
+        }
+        if (search) {
+          const hay = `${item.topic} ${item.note || ''} ${item.tags || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.date || '').localeCompare(a.date || ''));
+
+      // Stats & Progress
+      let totalRounds = data.length * 4;
+      let doneRounds = 0;
+      const todayISO = formatISO(new Date());
+      const queue = [];
+
+      data.forEach((item) => {
+        const sub = SUBJECTS[item.subject] || SUBJECTS.math;
+        (item.done || [false, false, false, false]).forEach((isDone, rIdx) => {
+          if (isDone) {
+            doneRounds++;
+          } else {
+            const dueDate = addDaysISO(item.date, OFFSETS[rIdx]);
+            if (dueDate <= todayISO) {
+              queue.push({ item, sub, rIdx, offset: OFFSETS[rIdx], dueDate, isOverdue: dueDate < todayISO });
+            }
+          }
+        });
+      });
+
+      const pct = totalRounds === 0 ? 0 : Math.round((doneRounds / totalRounds) * 100);
+      document.getElementById('progressPercent').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('statTopics').textContent = data.length;
+      document.getElementById('statDone').textContent = doneRounds;
+      document.getElementById('statTotal').textContent = totalRounds;
+      const sc = document.getElementById('streakCount');
+      if (sc) sc.textContent = doneRounds > 0 ? Math.min(30, doneRounds) : 0;
+      renderStatsPanel();
+
+      // Today's Queue
+      const qBox = document.getElementById('todayQueue');
+      document.getElementById('queueCount').textContent = `${queue.length} รายการ`;
+      if (queue.length === 0) {
+        qBox.innerHTML = `<p class="text-xs text-[#8C857B]">ยังไม่มีรายการที่ครบกำหนดทวนวันนี้ 🎉</p>`;
+      } else {
+        qBox.innerHTML = queue.map((q) => `
+          <div class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-xs">
+            <button onclick="toggleById('${q.item.id}', ${q.rIdx})" class="inline-flex items-center gap-1.5 cursor-pointer hover:opacity-80" title="คลิกเพื่อติ๊กทวนเสร็จ">
+              <span class="w-2 h-2 rounded-full" style="background:${q.sub.dot}"></span>
+              <span class="font-semibold text-[#3D3A35]">${escapeHtml(q.item.topic)}</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded-md ${q.isOverdue ? 'bg-[#FBEAEA] text-[#A94442]' : 'bg-[#EFE3B8]/60 text-[#6E675E]'}">
+                +${q.offset}d ${q.isOverdue ? '(ค้าง)' : '(วันนี้)'}
+              </span>
+            </button>
+            <button onclick="snoozeItem('${q.item.id}', 1)" title="เลื่อนไปพรุ่งนี้ (+1 วัน)" class="ml-1 px-1.5 py-0.5 rounded bg-[#F4F1EC] hover:bg-[#E6E2DA] text-[10px] text-[#6E675E] cursor-pointer">+1d</button>
+          </div>
+        `).join('');
+      }
+
+      // Table Rows
+      const tbody = document.getElementById('rows');
+      const emptyState = document.getElementById('emptyTableState');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        filtered.forEach((item) => {
+          const sub = SUBJECTS[item.subject] || SUBJECTS.math;
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-[#FCFBF9] transition-colors';
+
+          const reviewCells = OFFSETS.map((off, rIdx) => {
+            const isDone = item.done && item.done[rIdx];
+            const style = isDone ? `background:${sub.color};border-color:transparent;` : '';
+            return `
+              <td class="py-3 px-2 text-center">
+                <button onclick="toggleById('${item.id}', ${rIdx})" style="${style}" class="inline-flex flex-col items-center justify-center min-w-[68px] px-2 py-1.5 rounded-xl border ${isDone ? 'font-semibold text-[#3A3631]' : 'border-dashed border-[#D8D3CA] text-[#6E675E] hover:bg-[#F4F1EC]'} text-[11px] transition-colors cursor-pointer">
+                  <span>${isDone ? '✓ เสร็จแล้ว' : '☐ ทบทวน'}</span>
+                  <span class="opacity-80">${formatThaiShort(item.date, off)}</span>
+                </button>
+              </td>`;
+          }).join('');
+
+          tr.innerHTML = `
+            <td class="py-3 px-3 text-center whitespace-nowrap font-medium text-[#3D3A35]">${formatThaiShort(item.date)}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold" style="background:${sub.color};color:#3A3631;">
+                <span class="w-1.5 h-1.5 rounded-full" style="background:${sub.dot}"></span>
+                ${escapeHtml(sub.label)}
+              </span>
+            </td>
+            <td class="py-3 px-3 text-left font-semibold text-[#3D3A35]">
+              <div class="flex items-center gap-1.5">
+                <button onclick="togglePin('${item.id}')" title="ปักหมุดสำคัญ" class="text-xs cursor-pointer ${item.pinned ? 'opacity-100' : 'opacity-25 hover:opacity-70'}">📌</button>
+                <span>${escapeHtml(item.topic)}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[10px]">
+                <span class="text-amber-500">${'⭐'.repeat(Number(item.confidence) || 2)}</span>
+                ${item.tags ? `<span class="px-1.5 py-0.5 rounded bg-[#F4F1EC] text-[#6E675E]">${escapeHtml(item.tags)}</span>` : ''}
+              </div>
+            </td>
+            ${reviewCells}
+            <td class="py-3 px-3 text-left text-xs text-[#6E675E]">
+              <div>${item.note ? escapeHtml(item.note) : ((item.images?.length || item.image || item.audioClips?.length || item.audio) ? '' : '-')}</div>
+              ${(item.images?.length || item.image || item.audioClips?.length || item.audio) ? `
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  ${(Array.isArray(item.images) && item.images.length ? item.images : (item.image ? [item.image] : [])).map(src => `<img src="${src}" alt="รูปจุดพลาด" onclick="openImageModal('${src}')" class="w-10 h-10 rounded-lg object-cover border border-[#E6E2DA] cursor-pointer hover:opacity-85 transition-opacity" title="คลิกเพื่อดูรูปใหญ่" />`).join('')}
+                  ${(Array.isArray(item.audioClips) && item.audioClips.length ? item.audioClips : (item.audio ? [item.audio] : [])).map((src, i) => `<div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-[#F4F1EC] border border-[#E6E2DA]"><span class="text-[10px] font-semibold text-[#6E675E]">#${i + 1}</span><audio src="${src}" controls class="h-6 w-32 sm:w-36"></audio></div>`).join('')}
+                </div>
+              ` : ''}
+            </td>
+            <td class="py-3 px-2 text-center whitespace-nowrap">
+              <button onclick="startPomoForTopic('${escapeHtml(item.topic)}')" title="จับเวลาอ่านบทนี้" class="w-7 h-7 rounded-lg hover:bg-[#B8D0C1]/40 text-[#8C857B] hover:text-[#3D3A35] transition-colors cursor-pointer">⏱</button>
+              <button onclick="resetItemReviews('${item.id}')" title="รีเซ็ตรอบทวนใหม่" class="w-7 h-7 rounded-lg hover:bg-[#EFE3B8]/60 text-[#8C857B] hover:text-[#3D3A35] transition-colors cursor-pointer">↺</button>
+              <button onclick="openEditModal('${item.id}')" title="แก้ไขรายการ" class="w-7 h-7 rounded-lg hover:bg-[#F4F1EC] text-[#8C857B] hover:text-[#3D3A35] transition-colors cursor-pointer mr-0.5">✎</button>
+              <button onclick="removeById('${item.id}')" title="ลบรายการ" class="w-7 h-7 rounded-lg hover:bg-[#FBEAEA] text-[#B2A99D] hover:text-[#C96A6A] transition-colors cursor-pointer">✕</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      if (currentView === 'calendar') renderCalendar();
+    };
+
+    // Calendar View
+    window.changeMonth = (delta) => {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    };
+
+    window.selectCalDate = (iso) => {
+      selectedCalDate = iso;
+      renderCalendar();
+    };
+
+    function renderCalendar() {
+      document.getElementById('calTitle').textContent = `${THAI_MONTHS[calMonth]} ${calYear}`;
+      const grid = document.getElementById('calGrid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(calYear, calMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      // Build map of events per date
+      const map = {};
+      data.forEach((item) => {
+        const sub = SUBJECTS[item.subject] || SUBJECTS.math;
+        if (!map[item.date]) map[item.date] = [];
+        map[item.date].push({ type: 'study', item, sub });
+        OFFSETS.forEach((off, rIdx) => {
+          const dStr = addDaysISO(item.date, off);
+          if (!map[dStr]) map[dStr] = [];
+          map[dStr].push({ type: 'review', item, sub, rIdx, offset: off, isDone: item.done?.[rIdx] });
+        });
+      });
+
+      for (let i = 0; i < startOffset; i++) {
+        grid.innerHTML += `<div class="h-16 sm:h-20 rounded-xl bg-[#FAF9F6]/50"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const events = map[iso] || [];
+        const isSelected = iso === selectedCalDate;
+        const dots = events.slice(0, 6).map((ev) => {
+          return `<span class="w-2 h-2 rounded-full ${ev.type === 'review' && ev.isDone ? 'opacity-35' : ''}" style="background:${ev.sub.dot}"></span>`;
+        }).join('');
+
+        grid.innerHTML += `
+          <button onclick="selectCalDate('${iso}')" class="h-16 sm:h-20 p-1.5 rounded-xl border border-[#EFECE6] bg-[#FCFBF9] hover:bg-[#F4F1EC] flex flex-col items-start justify-between text-left transition-colors cursor-pointer ${isSelected ? 'cal-day-active ring-1 ring-[#4A443C]' : ''}">
+            <span class="text-xs font-semibold text-[#3D3A35]">${day}</span>
+            <div class="flex flex-wrap gap-1">${dots}</div>
+          </button>
+        `;
+      }
+
+      // Render selected day detail
+      const list = document.getElementById('calDayList');
+      document.getElementById('calDayTitle').textContent = `รายการวันที่ ${formatThaiShort(selectedCalDate)}`;
+      const evs = map[selectedCalDate] || [];
+      if (evs.length === 0) {
+        list.innerHTML = `<p class="text-[#8C857B]">ไม่มีรายการเรียนหรือทบทวนในวันนี้</p>`;
+      } else {
+        list.innerHTML = evs.map((ev) => {
+          const mediaHtml = (ev.item.note || ev.item.image || ev.item.audio) ? `
+            <div class="mt-2 pt-2 border-t border-[#EFECE6] space-y-1.5">
+              ${ev.item.note ? `<p class="text-[11px] text-[#6E675E]">${escapeHtml(ev.item.note)}</p>` : ''}
+              ${(ev.item.image || ev.item.audio) ? `
+                <div class="flex flex-wrap items-center gap-2">
+                  ${ev.item.image ? `<img src="${ev.item.image}" alt="รูปจุดพลาด" onclick="openImageModal('${ev.item.image}')" class="w-12 h-12 rounded-lg object-cover border border-[#E6E2DA] cursor-pointer hover:opacity-85 transition-opacity" title="คลิกเพื่อดูรูปใหญ่" />` : ''}
+                  ${ev.item.audio ? `<audio src="${ev.item.audio}" controls class="h-7 w-44 sm:w-52"></audio>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          ` : '';
+
+          if (ev.type === 'study') {
+            return `
+              <div class="p-2.5 rounded-xl bg-[#FCFBF9] border border-[#E6E2DA]">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold" style="background:${ev.sub.color}">${ev.sub.label}</span>
+                    <span class="font-semibold text-[#3D3A35]">${escapeHtml(ev.item.topic)}</span>
+                    <span class="text-[10px] text-[#8C857B]">(เรียนใหม่)</span>
+                  </div>
+                </div>
+                ${mediaHtml}
+              </div>`;
+          }
+          return `
+            <div class="p-2.5 rounded-xl bg-[#FCFBF9] border border-[#E6E2DA]">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold" style="background:${ev.sub.color}">${ev.sub.label}</span>
+                  <span class="font-semibold text-[#3D3A35]">${escapeHtml(ev.item.topic)}</span>
+                  <span class="text-[10px] text-[#8C857B]">(ทวน +${ev.offset}d)</span>
+                </div>
+                <button onclick="toggleById('${ev.item.id}', ${ev.rIdx})" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${ev.isDone ? 'bg-[#B8D0C1] text-[#3A3631]' : 'border border-dashed border-[#D8D3CA] text-[#6E675E]'}">
+                  ${ev.isDone ? '✓ เสร็จแล้ว' : '☐ ติ๊กทวน'}
+                </button>
+              </div>
+              ${mediaHtml}
+            </div>`;
+        }).join('');
+      }
+    }
+
+    // CRUD Operations
+    window.addRow = async function(e) {
+      e.preventDefault();
+      const date = document.getElementById('studyDate').value || formatISO(new Date());
+      const subject = document.getElementById('subject').value;
+      const topic = document.getElementById('topic').value.trim();
+      const note = document.getElementById('note').value.trim();
+      const confidence = Number(document.getElementById('addConfidence')?.value) || 2;
+      const tags = (document.getElementById('addTags')?.value || '').trim();
+      const pinned = Boolean(document.getElementById('addPinned')?.checked);
+      if (!topic) return;
+
+      const imgs = Array.isArray(mediaState.add.images) ? [...mediaState.add.images] : [];
+      const clips = Array.isArray(mediaState.add.clips) ? [...mediaState.add.clips] : [];
+      const newItem = {
+        id: 'item-' + Date.now(),
+        date,
+        subject,
+        topic,
+        note,
+        confidence,
+        tags,
+        pinned,
+        image: imgs[0] || '',
+        images: imgs,
+        audio: clips[0] || '',
+        audioClips: clips,
+        done: [false, false, false, false]
+      };
+
+      document.getElementById('topic').value = '';
+      document.getElementById('note').value = '';
+      if (document.getElementById('addTags')) document.getElementById('addTags').value = '';
+      if (document.getElementById('addPinned')) document.getElementById('addPinned').checked = false;
+      mediaState.add.images = [];
+      mediaState.add.audio = '';
+      mediaState.add.clips = [];
+      renderMediaPreview('add');
+
+      if (currentUser && db) {
+        await saveItemToCloud(newItem);
+      } else {
+        data.unshift(newItem);
+        render();
+      }
+      showToast('เพิ่มรายการแล้ว');
+    };
+
+    window.togglePin = async function(id) {
+      const item = data.find(i => i.id === id);
+      if (!item) return;
+      item.pinned = !item.pinned;
+      if (currentUser && db) await saveItemToCloud(item);
+      else render();
+    };
+
+    window.toggleById = async function(id, rIdx) {
+      const item = data.find(i => i.id === id);
+      if (!item) return;
+      if (!Array.isArray(item.done)) item.done = [false, false, false, false];
+      item.done[rIdx] = !item.done[rIdx];
+      if (currentUser && db) {
+        await saveItemToCloud(item);
+      } else {
+        render();
+      }
+    };
+
+    window.removeById = async function(id) {
+      const idx = data.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      lastDeletedItem = { ...data[idx] };
+      data = data.filter(i => i.id !== id);
+      render();
+      if (currentUser && db && !String(id).startsWith('demo-')) {
+        await deleteItemFromCloud(id);
+      }
+      showToast('ลบรายการแล้ว', async () => {
+        if (!lastDeletedItem) return;
+        const restore = lastDeletedItem;
+        lastDeletedItem = null;
+        if (currentUser && db && !String(restore.id).startsWith('demo-')) await saveItemToCloud(restore);
+        else { data.unshift(restore); render(); }
+      });
+    };
+
+    // Edit Modal
+    window.openEditModal = function(id) {
+      const item = data.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('editId').value = item.id;
+      document.getElementById('editDate').value = item.date;
+      document.getElementById('editSubject').value = item.subject;
+      document.getElementById('editTopic').value = item.topic;
+      document.getElementById('editNote').value = item.note || '';
+      if (document.getElementById('editConfidence')) document.getElementById('editConfidence').value = String(item.confidence || 2);
+      if (document.getElementById('editTags')) document.getElementById('editTags').value = item.tags || '';
+      if (document.getElementById('editPinned')) document.getElementById('editPinned').checked = Boolean(item.pinned);
+      mediaState.edit.images = Array.isArray(item.images) && item.images.length ? [...item.images] : (item.image ? [item.image] : []);
+      const existingClips = Array.isArray(item.audioClips) && item.audioClips.length ? [...item.audioClips] : (item.audio ? [item.audio] : []);
+      mediaState.edit.clips = existingClips;
+      mediaState.edit.audio = existingClips[existingClips.length - 1] || '';
+      renderMediaPreview('edit');
+      document.getElementById('editModal').classList.remove('hidden');
+    };
+    window.closeEditModal = () => document.getElementById('editModal').classList.add('hidden');
+    window.closeEditOnBackdrop = (e) => { if (e.target.id === 'editModal') window.closeEditModal(); };
+
+    window.saveEdit = async function(e) {
+      e.preventDefault();
+      const id = document.getElementById('editId').value;
+      const item = data.find(i => i.id === id);
+      if (!item) return;
+
+      item.date = document.getElementById('editDate').value;
+      item.subject = document.getElementById('editSubject').value;
+      item.topic = document.getElementById('editTopic').value.trim();
+      item.note = document.getElementById('editNote').value.trim();
+      item.confidence = Number(document.getElementById('editConfidence')?.value) || 2;
+      item.tags = (document.getElementById('editTags')?.value || '').trim();
+      item.pinned = Boolean(document.getElementById('editPinned')?.checked);
+      item.images = Array.isArray(mediaState.edit.images) ? [...mediaState.edit.images] : [];
+      item.image = item.images[0] || '';
+      item.audioClips = Array.isArray(mediaState.edit.clips) ? [...mediaState.edit.clips] : [];
+      item.audio = item.audioClips[0] || '';
+
+      window.closeEditModal();
+      if (currentUser && db) {
+        await saveItemToCloud(item);
+      } else {
+        render();
+      }
+      showToast('บันทึกการแก้ไขแล้ว');
+    };
+
+    // Dark Mode Toggle
+    window.toggleDarkMode = () => {
+      const isDark = document.body.classList.toggle('dark');
+      const btn = document.getElementById('darkModeBtn');
+      if (btn) btn.innerHTML = isDark ? '<span>☀️</span><span>Light</span>' : '<span>🌙</span><span>Dark</span>';
+    };
+
+    // Stats & Weekly Load Panel
+    window.toggleStatsPanel = () => {
+      document.getElementById('statsPanel').classList.toggle('hidden');
+      renderStatsPanel();
+    };
+
+    function renderStatsPanel() {
+      const sBox = document.getElementById('subjectStatsBars');
+      const wBox = document.getElementById('weeklyLoadBars');
+      if (!sBox || !wBox) return;
+
+      sBox.innerHTML = Object.entries(SUBJECTS).map(([key, sub]) => {
+        const items = data.filter(i => i.subject === key);
+        const total = items.length * 4;
+        const done = items.reduce((acc, it) => acc + (it.done || []).filter(Boolean).length, 0);
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="font-semibold">${escapeHtml(sub.label)} (${items.length} บท)</span>
+              <span class="text-[#8C857B]">${pct}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[#F4F1EC] overflow-hidden">
+              <div class="h-full rounded-full" style="width:${pct}%;background:${sub.dot}"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const todayISO = formatISO(new Date());
+      const days = Array.from({ length: 7 }, (_, i) => addDaysISO(todayISO, i));
+      const counts = days.map(d => {
+        let c = 0;
+        data.forEach(item => {
+          OFFSETS.forEach((off, rIdx) => {
+            if (!item.done?.[rIdx] && addDaysISO(item.date, off) === d) c++;
+          });
+        });
+        return c;
+      });
+      const maxC = Math.max(1, ...counts);
+      wBox.innerHTML = days.map((d, i) => {
+        const h = Math.round((counts[i] / maxC) * 100);
+        const label = formatThaiShort(d).split(' ')[0];
+        return `
+          <div class="flex flex-col items-center justify-end h-full gap-1">
+            <span class="text-[10px] font-semibold text-[#5C554C]">${counts[i]}</span>
+            <div class="w-full bg-[#B5C7D3] rounded-t-lg transition-all" style="height:${Math.max(8, h)}%"></div>
+            <span class="text-[10px] text-[#8C857B]">${label}</span>
+          </div>`;
+      }).join('');
+    }
+
+    // Pomodoro Timer
+    let pomoSeconds = 25 * 60;
+    let pomoInterval = null;
+    function updatePomoUI() {
+      const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+      const s = String(pomoSeconds % 60).padStart(2, '0');
+      const disp = document.getElementById('pomoDisplay');
+      const lbl = document.getElementById('pomoHeaderLabel');
+      if (disp) disp.textContent = `${m}:${s}`;
+      if (lbl) lbl.textContent = pomoInterval ? `${m}:${s}` : 'Pomodoro';
+    }
+    window.openPomodoroModal = () => document.getElementById('pomodoroModal').classList.remove('hidden');
+    window.closePomodoroModal = () => document.getElementById('pomodoroModal').classList.add('hidden');
+    window.setPomoMinutes = (mins) => {
+      clearInterval(pomoInterval); pomoInterval = null;
+      pomoSeconds = mins * 60;
+      document.getElementById('pomoToggleBtn').textContent = 'เริ่มจับเวลา';
+      updatePomoUI();
+    };
+    window.togglePomoTimer = () => {
+      const btn = document.getElementById('pomoToggleBtn');
+      if (pomoInterval) {
+        clearInterval(pomoInterval); pomoInterval = null;
+        btn.textContent = 'ทำต่อ';
+      } else {
+        btn.textContent = 'หยุดชั่วคราว';
+        pomoInterval = setInterval(() => {
+          if (pomoSeconds > 0) { pomoSeconds--; updatePomoUI(); }
+          else { clearInterval(pomoInterval); pomoInterval = null; btn.textContent = 'เริ่มจับเวลา'; playChimeSound(); showToast('🔔 หมดเวลาแล้ว! พักสักนิดนะคะ'); }
+        }, 1000);
+      }
+      updatePomoUI();
+    };
+    window.resetPomoTimer = () => window.setPomoMinutes(25);
+
+    // Manage Custom Subjects
+    window.openSubjectsModal = () => {
+      renderSubjectsManager();
+      document.getElementById('subjectsModal').classList.remove('hidden');
+    };
+    window.closeSubjectsModal = () => document.getElementById('subjectsModal').classList.add('hidden');
+    function renderSubjectsManager() {
+      const list = document.getElementById('subjectsList');
+      list.innerHTML = Object.entries(SUBJECTS).map(([k, s]) => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl border border-[#E6E2DA] bg-[#FCFBF9] text-xs">
+          <span class="inline-flex items-center gap-2 font-semibold">
+            <span class="w-3 h-3 rounded-full" style="background:${s.color}"></span>
+            ${escapeHtml(s.label)}
+          </span>
+          ${Object.keys(SUBJECTS).length > 1 ? `<button onclick="deleteCustomSubject('${k}')" class="text-[#B2A99D] hover:text-[#C96A6A] cursor-pointer">ลบ</button>` : ''}
+        </div>
+      `).join('');
+    }
+    window.addCustomSubject = (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newSubName').value.trim();
+      const color = document.getElementById('newSubColor').value;
+      if (!name) return;
+      const key = 'sub_' + Date.now();
+      SUBJECTS[key] = { label: name, color, dot: color };
+      document.getElementById('newSubName').value = '';
+      syncSubjectSelectors();
+      saveSettingsToCloud();
+      renderSubjectsManager();
+      render();
+      showToast('เพิ่มวิชาใหม่แล้ว');
+    };
+    window.deleteCustomSubject = (key) => {
+      delete SUBJECTS[key];
+      syncSubjectSelectors();
+      saveSettingsToCloud();
+      renderSubjectsManager();
+      render();
+    };
+    function syncSubjectSelectors() {
+      ['subject', 'editSubject'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const val = sel.value;
+        sel.innerHTML = Object.entries(SUBJECTS).map(([k, s]) => `<option value="${k}">${escapeHtml(s.label)}</option>`).join('');
+        if (SUBJECTS[val]) sel.value = val;
+      });
+      const pills = document.getElementById('filterPills');
+      if (pills) {
+        pills.innerHTML = `<button onclick="setFilter('all')" data-filter="all" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold ${currentFilter === 'all' ? 'bg-[#4A443C] text-white' : 'bg-[#F4F1EC] text-[#3A3631]'} cursor-pointer">ทั้งหมด</button>` +
+          Object.entries(SUBJECTS).map(([k, s]) => `<button onclick="setFilter('${k}')" data-filter="${k}" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold text-[#3A3631] cursor-pointer" style="background:${s.color}">${escapeHtml(s.label)}</button>`).join('');
+      }
+    }
+
+    // Keyboard Shortcuts (/ to search, N to add new topic)
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.key === '/') {
+        e.preventDefault();
+        document.getElementById('searchInput')?.focus();
+      } else if (e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        document.getElementById('topic')?.focus();
+      }
+    });
+
+    // Export / Import JSON
+    window.loadDemoData = () => {
+      // Create a tiny playable WAV chime sample so users can preview voice note playback right away
+      const sampleTone = createDemoWavDataUrl(523.25, 0.5);
+      const sampleTone2 = createDemoWavDataUrl(659.25, 0.5);
+      data = DEFAULT_ITEMS.map(item => {
+        if (item.id === 'demo-1') {
+          return { ...item, done: [...item.done], images: [...(item.images || [])], audio: sampleTone, audioClips: [sampleTone, sampleTone2] };
+        }
+        return { ...item, done: [...item.done], images: [...(item.images || [])], audioClips: [...(item.audioClips || [])] };
+      });
+      render();
+      showToast('โหลดข้อมูลทดลอง 5 วิชา (พร้อมเสียงตัวอย่าง 2 ท่อนในบทลอการิทึม) แล้ว');
+    };
+
+    function createDemoWavDataUrl(freq = 523.25, duration = 0.5) {
+      const sampleRate = 8000;
+      const numSamples = Math.floor(sampleRate * duration);
+      const buffer = new ArrayBuffer(44 + numSamples);
+      const view = new DataView(buffer);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, 'RIFF'); view.setUint32(4, 36 + numSamples, true); writeStr(8, 'WAVE');
+      writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate, true);
+      view.setUint16(32, 1, true); view.setUint16(34, 8, true);
+      writeStr(36, 'data'); view.setUint32(40, numSamples, true);
+      for (let i = 0; i < numSamples; i++) {
+        const env = Math.max(0, 1 - i / numSamples);
+        const s = 128 + Math.round(60 * env * Math.sin(2 * Math.PI * freq * (i / sampleRate)));
+        view.setUint8(44 + i, s);
+      }
+      let bin = '';
+      const bytes = new Uint8Array(buffer);
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return 'data:audio/wav;base64,' + btoa(bin);
+    }
+
+    window.clearDemoData = async () => {
+      const demos = data.filter(i => String(i.id).startsWith('demo-'));
+      data = data.filter(i => !String(i.id).startsWith('demo-'));
+      render();
+      if (currentUser && db) {
+        for (const d of demos) await deleteItemFromCloud(d.id);
+      }
+      showToast('ล้างข้อมูลทดลองเรียบร้อยแล้ว พร้อมจดของจริงได้เลยค่ะ');
+    };
+
+    window.exportCSV = () => {
+      const headers = ['วันที่เรียน', 'วิชา', 'บทเรียน', 'ความเข้าใจ(ดาว)', 'แท็ก', 'โน้ตจุดพลาด', 'ทวน+1', 'ทวน+3', 'ทวน+7', 'ทวน+14'];
+      const rows = data.map(it => {
+        const sub = (SUBJECTS[it.subject]?.label || it.subject).replace(/,/g, ' ');
+        const d = it.done || [false, false, false, false];
+        return [
+          it.date,
+          sub,
+          `"${String(it.topic || '').replace(/"/g, '""')}"`,
+          it.confidence || 2,
+          `"${String(it.tags || '').replace(/"/g, '""')}"`,
+          `"${String(it.note || '').replace(/"/g, '""')}"`,
+          d[0] ? 'เสร็จ' : 'ยัง',
+          d[1] ? 'เสร็จ' : 'ยัง',
+          d[2] ? 'เสร็จ' : 'ยัง',
+          d[3] ? 'เสร็จ' : 'ยัง'
+        ].join(',');
+      });
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `study-planner-${formatISO(new Date())}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์ CSV เรียบร้อยแล้ว');
+    };
+
+    window.importData = (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Invalid format');
+          if (currentUser && db) {
+            for (const item of parsed) {
+              if (!item.id) item.id = 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+              await saveItemToCloud(item);
+            }
+          } else {
+            data = parsed;
+            render();
+          }
+          showToast('นำเข้าข้อมูลสำเร็จ');
+        } catch (err) {
+          showToast('ไฟล์สำรองไม่ถูกต้อง');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    };
+
+    // Boot
+    document.getElementById('studyDate').value = formatISO(new Date());
+    updateSettingsUI();
+    initCloud();
+  </script>
+</body>
+</html>
